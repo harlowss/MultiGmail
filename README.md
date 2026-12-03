@@ -2,65 +2,69 @@
 
 # MultiGmail
 
-**Tous tes comptes Gmail dans une seule extension pour Edge et Chrome.** Gratuite, open source, sans publicité et **sans limite de comptes**.
+[🇫🇷 Français](README.fr.md) · 🇺🇸 English
 
-Tu jongles entre plusieurs adresses Gmail ? MultiGmail les surveille toutes en même temps, te prévient à chaque nouveau mail avec une notification moderne et un son au choix, et te permet de lire, répondre, archiver ou supprimer sans ouvrir Gmail.
+**All your Gmail accounts in one extension for Edge and Chrome.** Free, open source, no ads and **no limit on the number of accounts**.
 
-## ✨ Fonctionnalités
+Juggling several Gmail addresses? MultiGmail watches them all at once, alerts you to every new email with a modern notification and the sound of your choice, and lets you read, reply, archive or delete without opening Gmail.
+
+> The extension interface is currently in French.
+
+## ✨ Features
 
 | | |
 |---|---|
-| 👥 **Comptes illimités** | Ajoute autant d'adresses Gmail que tu veux, chacune avec sa couleur |
-| 🔔 **Notifications modernes** | Cartes aux couleurs du compte, avec Lu / Archiver / Supprimer, ou notifications Windows classiques |
-| 🎵 **12 sons + les tiens** | 6 sons doux, 6 sons fantasy, et import de tes propres fichiers MP3/WAV |
-| 📖 **Aperçu sans marquer comme lu** | Le mail reste dans la liste tant que tu ne l'as pas traité, images bloquées par défaut |
-| ✉️ **Répondre et écrire** | Réponse dans le fil, nouveau message avec choix du compte d'envoi |
-| ⏰ **Plus tard** | Reporte un mail à dans 1 h, ce soir, demain ou lundi : il revient non lu |
-| 🔍 **Recherche** | Filtre instantané par expéditeur, objet ou contenu sur tous les comptes |
-| 🎨 **6 thèmes, 7 icônes** | Gmail sombre / clair, Nuit bleue, Noir AMOLED, Violet, Forêt, couleur d'accent libre |
-| ⌨️ **Raccourcis clavier** | J/K, Entrée, E, #, L, P, R, / et Échap |
-| 🌙 **Ne pas déranger** | Coupe les notifications 1 h, 3 h ou 8 h, ou par compte |
+| 👥 **Unlimited accounts** | Add as many Gmail addresses as you like, each with its own color |
+| 🔔 **Modern notifications** | Cards in each account's color with Read / Archive / Delete, or classic Windows notifications |
+| 🎵 **12 sounds + your own** | 6 soft sounds, 6 fantasy sounds, and import of your own MP3/WAV files |
+| 📖 **Preview without marking as read** | Emails stay in the list until you deal with them; images are blocked by default |
+| ✉️ **Reply and compose** | Reply in the thread, write new emails and pick the sending account |
+| ⏰ **Snooze** | Push an email to 1 hour, 3 hours, tonight, tomorrow or Monday: it comes back unread |
+| 🔍 **Search** | Instant filtering by sender, subject or content across all accounts |
+| 🎨 **6 themes, 7 icons** | Gmail dark / light, Midnight blue, AMOLED black, Violet, Forest, custom accent color |
+| ⌨️ **Keyboard shortcuts** | J/K, Enter, E, #, L, P, R, / and Esc |
+| 🌙 **Do not disturb** | Mute notifications for 1, 3 or 8 hours, or per account |
 
 <p align="center">
-  <img src="docs/popup.png" width="49%" alt="Fenêtre de l'extension">
-  <img src="docs/notification.png" width="40%" alt="Notification moderne">
+  <img src="docs/popup.png" width="49%" alt="Extension popup">
+  <img src="docs/notification.png" width="40%" alt="Modern notification">
 </p>
 <p align="center">
-  <img src="docs/options-apparence.png" width="49%" alt="Paramètres - Apparence">
-  <img src="docs/options-sons.png" width="49%" alt="Paramètres - Sons">
+  <img src="docs/options-apparence.png" width="49%" alt="Settings - Appearance">
+  <img src="docs/options-sons.png" width="49%" alt="Settings - Sounds">
 </p>
 
 ## 🚀 Installation
 
-1. Télécharge ce dépôt (**Code → Download ZIP**) et décompresse-le dans un dossier que tu garderas, par exemple `Documents\MultiGmail`.
-2. Ouvre `edge://extensions` (ou `chrome://extensions`) et active le **Mode développeur**.
-3. Clique sur **Charger l'extension décompressée** et choisis le dossier `extension`.
+1. Download this repository (**Code → Download ZIP**) and unzip it into a folder you will keep, for example `Documents\MultiGmail`.
+2. Open `edge://extensions` (or `chrome://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and select the `extension` folder.
 
-## 🔑 Créer ta clé Google (une seule fois, ~10 min)
+## 🔑 Create your Google key (once, ~10 min)
 
-Pour lire Gmail gratuitement et sans serveur, chaque utilisateur utilise sa propre clé Google. L'extension te guide pas à pas dans **⚙ Paramètres → Clé Google** :
+To read Gmail for free and without a server, each user uses their own Google key. The extension walks you through it in **⚙ Settings → Clé Google**:
 
-1. Sur [console.cloud.google.com](https://console.cloud.google.com), crée un projet.
-2. Active **Gmail API** (API et services → Bibliothèque).
-3. Configure l'**écran de consentement OAuth** en type **Externe**, puis ajoute chacune de tes adresses Gmail dans **Utilisateurs test**.
-4. Crée un **ID client OAuth** de type **Application Web** avec comme URI de redirection :
+1. At [console.cloud.google.com](https://console.cloud.google.com), create a project.
+2. Enable the **Gmail API** (APIs & Services → Library).
+3. Set up the **OAuth consent screen** as **External**, then add each of your Gmail addresses under **Test users**.
+4. Create an **OAuth client ID** of type **Web application** with this redirect URI:
    ```
    https://gngppkpffbppgjppgekglddfegmbmjph.chromiumapp.org/
    ```
-5. Colle l'**ID client** dans les paramètres de l'extension, puis clique sur **+ Compte**.
+5. Paste the **client ID** into the extension settings, then click **+ Compte** (add account).
 
-> À la connexion, Google affiche « Google n'a pas validé cette application » : c'est normal, c'est ta propre application. Clique sur **Continuer**.
+> When signing in, Google shows "Google hasn't verified this app": that's expected, it's your own app. Click **Continue**.
 
-## 🔒 Vie privée
+## 🔒 Privacy
 
-- Aucun serveur : l'extension parle directement à l'API Gmail de Google depuis ton navigateur.
-- Tes mails, tes jetons de connexion et tes réglages restent dans ton navigateur.
-- Seule permission demandée à Google : `gmail.modify` (lire, marquer comme lu, archiver, supprimer, envoyer).
+- No server: the extension talks directly to Google's Gmail API from your browser.
+- Your emails, sign-in tokens and settings stay in your browser.
+- The only Google permission requested is `gmail.modify` (read, mark as read, archive, delete, send).
 
-## 🛠️ Technique
+## 🛠️ Technical details
 
-Extension Manifest V3 en JavaScript pur, sans dépendance ni étape de build. Connexion OAuth via `chrome.identity.launchWebAuthFlow`, sons joués par un document offscreen, notifications modernes dans une petite fenêtre positionnée en bas à droite.
+Manifest V3 extension in plain JavaScript, with no dependencies and no build step. OAuth sign-in through `chrome.identity.launchWebAuthFlow`, sounds played by an offscreen document, modern notifications in a small window in the bottom-right corner.
 
-## 📄 Licence
+## 📄 License
 
-[MIT](LICENSE). Les sons inclus ont été créés pour ce projet et sont sous la même licence.
+[MIT](LICENSE). The bundled sounds were created for this project and are under the same license.
