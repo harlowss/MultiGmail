@@ -87,6 +87,7 @@ const I18N_EN = {
   'Retirer': 'Remove', 'Retirer {e} ?': 'Remove {e}?', 'Copié ✓': 'Copied ✓', 'Colle d\'abord ton ID client Google.': 'Paste your Google client ID first.',
   'Ajout impossible : {e}': 'Could not add: {e}', 'Langue': 'Language', 'Langue de l\'extension': 'Extension language',
   'Automatique (langue d\'Edge)': 'Automatic (browser language)',
+  'Tous tes comptes Gmail, tes notifications et tes réglages au même endroit.': 'All your Gmail accounts, notifications and settings in one place.',
 };
 
 let LANG = 'fr';
