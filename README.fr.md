@@ -21,6 +21,7 @@ Tu jongles entre plusieurs adresses Gmail ? MultiGmail les surveille toutes en m
 | 🔍 **Recherche** | Filtre instantané par expéditeur, objet ou contenu sur tous les comptes |
 | 🎨 **6 thèmes, 7 icônes** | Gmail sombre / clair, Nuit bleue, Noir AMOLED, Violet, Forêt, couleur d'accent libre |
 | ⌨️ **Raccourcis clavier** | J/K, Entrée, E, #, L, P, R, / et Échap |
+| 🌍 **Français / English** | Langue de l'interface : automatique ou au choix dans les paramètres |
 | 🌙 **Ne pas déranger** | Coupe les notifications 1 h, 3 h ou 8 h, ou par compte |
 
 <p align="center">

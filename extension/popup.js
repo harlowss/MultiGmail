@@ -15,7 +15,7 @@ const ERR = {
   NO_CLIENT_ID: 'Ajoute d\'abord ta clé Google dans les paramètres (⚙).',
   NEEDS_AUTH: 'Connexion expirée : clique sur « Reconnecter ».',
 };
-const errText = (e) => ERR[e] || ('Erreur : ' + e);
+const errText = (e) => ERR[e] ? t(ERR[e]) : t('Erreur : {e}', { e });
 
 function toast(text) {
   const t = $('toast'); t.textContent = text; t.classList.remove('hidden');
@@ -25,8 +25,8 @@ function toast(text) {
 function fmtTime(ms) {
   const d = new Date(ms), now = new Date();
   return d.toDateString() === now.toDateString()
-    ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-    : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    ? d.toLocaleTimeString(LOCALE(), { hour: '2-digit', minute: '2-digit' })
+    : d.toLocaleDateString(LOCALE(), { day: 'numeric', month: 'short' });
 }
 
 function el(tag, cls, text) {
@@ -39,6 +39,7 @@ function el(tag, cls, text) {
 async function load() {
   settings = await loadSettings();
   applyTheme(settings);
+  if (!load._tr) { translateDOM(); load._tr = true; }
   $('logo').src = `icons/${settings.iconStyle}-32.png`;
   state = await send({ type: 'GET_STATE' });
   render();
@@ -48,11 +49,11 @@ async function load() {
 function render() {
   const list = $('list'); list.textContent = '';
   if (!state.hasClientId) {
-    list.appendChild(el('div', 'empty', 'Bienvenue ! Ouvre les paramètres (⚙) pour coller ta clé Google, puis ajoute tes comptes avec « + Compte ».'));
+    list.appendChild(el('div', 'empty', t('Bienvenue ! Ouvre les paramètres (⚙) pour coller ta clé Google, puis ajoute tes comptes avec « + Compte ».')));
     return;
   }
   if (!state.accounts.length) {
-    list.appendChild(el('div', 'empty', 'Aucun compte. Clique sur « + Compte » pour en ajouter (autant que tu veux).'));
+    list.appendChild(el('div', 'empty', t('Aucun compte. Clique sur « + Compte » pour en ajouter (autant que tu veux).')));
     return;
   }
   let shown = 0;
@@ -65,7 +66,7 @@ function render() {
     box.style.setProperty('--acc', pr.color);
     const head = el('div', 'acc-head');
     const chev = el('span', 'chev', '▾');
-    chev.title = 'Replier / déplier';
+    chev.title = t('Replier / déplier');
     chev.onclick = () => {
       const col = !box.classList.contains('collapsed');
       box.classList.toggle('collapsed', col);
@@ -74,24 +75,24 @@ function render() {
     };
     head.appendChild(chev);
     const email = el('span', 'email', acc.email);
-    email.title = 'Ouvrir la boîte dans un onglet';
+    email.title = t('Ouvrir la boîte dans un onglet');
     email.onclick = () => { send({ type: 'OPEN', email: acc.email }); window.close(); };
     head.appendChild(email);
     if (c.unread) head.appendChild(el('span', 'count', String(c.unread)));
     head.appendChild(el('span', 'spacer'));
     if (c.unread && !acc.needsAuth) {
-      const all = el('button', '', 'Tout lu');
-      all.title = 'Marquer tous les mails non lus de ce compte comme lus';
+      const all = el('button', '', t('Tout lu'));
+      all.title = t('Marquer tous les mails non lus de ce compte comme lus');
       all.onclick = async () => {
         if (!confirmAll(acc.email, c.unread)) return;
         const r = await send({ type: 'MARK_ALL_READ', email: acc.email });
-        if (r.error) toast(errText(r.error)); else { toast('Tout est marqué comme lu'); load(); }
+        if (r.error) toast(errText(r.error)); else { toast(t('Tout est marqué comme lu')); load(); }
       };
       head.appendChild(all);
     }
     if (acc.needsAuth || c.error === 'NEEDS_AUTH') {
-      head.appendChild(el('span', 'warn', 'Déconnecté'));
-      const b = el('button', '', 'Reconnecter');
+      head.appendChild(el('span', 'warn', t('Déconnecté')));
+      const b = el('button', '', t('Reconnecter'));
       b.onclick = async () => {
         const r = await send({ type: 'RECONNECT', email: acc.email });
         if (r.error) toast(errText(r.error)); else load();
@@ -105,12 +106,12 @@ function render() {
     for (const m of msgs) box.appendChild(renderMsg(acc.email, m));
     shown += msgs.length;
     if (!query && c.unread > c.messages.length) {
-      box.appendChild(el('div', 'more', `+ ${c.unread - c.messages.length} autres non lus dans Gmail`));
+      box.appendChild(el('div', 'more', t('+ {n} autres non lus dans Gmail', { n: c.unread - c.messages.length })));
     }
     list.appendChild(box);
   });
-  if (query && !shown) list.appendChild(el('div', 'empty', 'Aucun mail ne correspond à « ' + query + ' ».'));
-  if (!query) list.appendChild(el('div', 'hint-keys', 'Raccourcis : J/K naviguer · Entrée ouvrir · E archiver · # supprimer · L lu · P plus tard · / chercher'));
+  if (query && !shown) list.appendChild(el('div', 'empty', t('Aucun mail ne correspond à « {q} ».', { q: query })));
+  if (!query) list.appendChild(el('div', 'hint-keys', t('Raccourcis : J/K naviguer · Entrée ouvrir · E archiver · # supprimer · L lu · P plus tard · / chercher')));
   focusIdx = -1;
 }
 
@@ -128,11 +129,11 @@ function renderMsg(email, m) {
   row.appendChild(body);
 
   const q = el('div', 'quick');
-  const sz = el('button', '', 'Plus tard');
+  const sz = el('button', '', t('Plus tard'));
   sz.onclick = (e) => { e.stopPropagation(); openSnooze(sz, email, m.id); };
   q.appendChild(sz);
   for (const [label, action] of [['Lu', 'read'], ['Archiver', 'archive'], ['Supprimer', 'trash']]) {
-    const b = el('button', action === 'trash' ? 'danger' : '', label);
+    const b = el('button', action === 'trash' ? 'danger' : '', t(label));
     b.onclick = (e) => { e.stopPropagation(); act(email, m.id, action); };
     q.appendChild(b);
   }
@@ -151,7 +152,7 @@ async function act(email, id, action) {
   }
   const r = await send({ type: 'ACTION', email, id, action });
   if (r.error) { toast(errText(r.error)); load(); return false; }
-  toast({ read: 'Marqué comme lu', archive: 'Archivé', trash: 'Supprimé', spam: 'Signalé comme spam', star: 'Ajouté aux favoris', unstar: 'Retiré des favoris' }[action]);
+  toast({ read: t('Marqué comme lu'), archive: t('Archivé'), trash: t('Supprimé'), spam: t('Signalé comme spam'), star: t('Ajouté aux favoris'), unstar: t('Retiré des favoris') }[action]);
   return true;
 }
 
@@ -161,7 +162,7 @@ async function openPreview(email, m) {
   showImages = !!settings.alwaysImages;
   $('pv-subject').textContent = m.subject;
   $('pv-from').textContent = m.from.name + (m.from.address !== m.from.name ? ` <${m.from.address}>` : '');
-  $('pv-meta').textContent = 'Chargement…';
+  $('pv-meta').textContent = t('Chargement…');
   $('pv-attach').textContent = '';
   $('pv-images').classList.add('hidden');
   $('pv-star').textContent = '☆';
@@ -172,7 +173,7 @@ async function openPreview(email, m) {
   if (!current || current.msg.id !== m.id) return;
   if (b.error) { $('pv-meta').textContent = errText(b.error); return; }
   current.body = b;
-  $('pv-meta').textContent = `À : ${b.to}${b.cc ? '  ·  Cc : ' + b.cc : ''}  ·  ${b.date}`;
+  $('pv-meta').textContent = t('À : {to}', { to: b.to }) + (b.cc ? '  ·  Cc : ' + b.cc : '') + '  ·  ' + b.date;
   $('pv-attach').textContent = b.attachments.length ? '📎 ' + b.attachments.join(', ') : '';
   $('pv-star').textContent = b.starred ? '★' : '☆';
   $('pv-images').classList.toggle('hidden', showImages || !b.html || !/<img/i.test(b.html));
@@ -189,7 +190,7 @@ function renderBody() {
   const csp = showImages
     ? "default-src 'none'; img-src https: data:; style-src 'unsafe-inline' https:; font-src https:"
     : "default-src 'none'; img-src data:; style-src 'unsafe-inline'";
-  const content = b.html || `<pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(b.text || '(message vide)')}</pre>`;
+  const content = b.html || `<pre style="white-space:pre-wrap;font-family:inherit">${escapeHtml(b.text || t('(message vide)'))}</pre>`;
   $('pv-body').srcdoc =
     `<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">` +
     `<base target="_blank"><style>body{font:14px Roboto,Arial,sans-serif;margin:12px;word-wrap:break-word}img{max-width:100%;height:auto}</style>` +
@@ -228,13 +229,13 @@ function openCompose(ctx) {
   }
   if (ctx) {
     from.value = ctx.email; from.disabled = true;
-    $('c-title').textContent = 'Répondre';
+    $('c-title').textContent = t('Répondre');
     $('c-to').value = ctx.to; $('c-cc').value = '';
     $('c-subject').value = /^re:/i.test(ctx.subject) ? ctx.subject : 'Re: ' + ctx.subject;
     $('c-body').value = '\n\n' + ctx.quote;
   } else {
     from.disabled = false;
-    $('c-title').textContent = 'Nouveau message';
+    $('c-title').textContent = t('Nouveau message');
     for (const id of ['c-to', 'c-cc', 'c-subject', 'c-body']) $(id).value = '';
   }
   $('compose').classList.remove('hidden');
@@ -243,7 +244,7 @@ function openCompose(ctx) {
 }
 
 $('btn-compose').onclick = () => {
-  if (!state.accounts.length) { toast('Ajoute d\'abord un compte.'); return; }
+  if (!state.accounts.length) { toast(t('Ajoute d\'abord un compte.')); return; }
   openCompose();
 };
 $('pv-reply').onclick = () => {
@@ -253,13 +254,13 @@ $('pv-reply').onclick = () => {
   openCompose({
     email: current.email, msgId: current.msg.id, to: b.replyTo || b.from, subject: b.subject || current.msg.subject,
     threadId: b.threadId, inReplyTo: b.messageId, references: b.references,
-    quote: `Le ${b.date}, ${b.from} a écrit :\n` + text.split('\n').map(l => '> ' + l).join('\n'),
+    quote: t('Le {date}, {from} a écrit :', { date: b.date, from: b.from }) + '\n' + text.split('\n').map(l => '> ' + l).join('\n'),
   });
 };
 $('c-cancel').onclick = () => $('compose').classList.add('hidden');
 $('c-send').onclick = async () => {
   const to = $('c-to').value.trim();
-  if (!to) { toast('Indique au moins un destinataire.'); return; }
+  if (!to) { toast(t('Indique au moins un destinataire.')); return; }
   $('c-send').disabled = true;
   const r = await send({
     type: 'SEND', email: $('c-from').value, to, cc: $('c-cc').value.trim(),
@@ -270,7 +271,7 @@ $('c-send').onclick = async () => {
   $('c-send').disabled = false;
   if (r.error) { toast(errText(r.error)); return; }
   $('compose').classList.add('hidden');
-  toast('Message envoyé');
+  toast(t('Message envoyé'));
   if (replyCtx && replyCtx.msgId && settings.markReadOnReply) {
     await act(replyCtx.email, replyCtx.msgId, 'read');
     closePreview();
@@ -278,20 +279,20 @@ $('c-send').onclick = async () => {
 };
 
 function confirmAll(email, n) {
-  return window.confirm(`Marquer les ${n} mails non lus de ${email} comme lus ?`);
+  return window.confirm(t('Marquer les {n} mails non lus de {email} comme lus ?', { n, email }));
 }
 
 function renderDnd() {
   const on = state && state.dndUntil > Date.now();
   $('btn-dnd').textContent = on ? '🔕' : '🔔';
   $('btn-dnd').title = on
-    ? 'Ne pas déranger jusqu\'à ' + new Date(state.dndUntil).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' (clic pour réactiver)'
-    : 'Ne pas déranger pendant 1 heure';
+    ? t('Ne pas déranger jusqu\'à {h} (clic pour réactiver)', { h: new Date(state.dndUntil).toLocaleTimeString(LOCALE(), { hour: '2-digit', minute: '2-digit' }) })
+    : t('Ne pas déranger pendant 1 heure');
 }
 $('btn-dnd').onclick = async () => {
   const on = state.dndUntil > Date.now();
   await send({ type: 'SET_DND', hours: on ? 0 : 1 });
-  toast(on ? 'Notifications réactivées' : 'Ne pas déranger : 1 heure');
+  toast(on ? t('Notifications réactivées') : t('Ne pas déranger : 1 heure'));
   load();
 };
 
@@ -324,7 +325,7 @@ document.querySelectorAll('[data-snz]').forEach((b) => {
     render();
     const r = await send({ type: 'SNOOZE', email, id, until });
     if (r.error) { toast(errText(r.error)); load(); return; }
-    toast('Reporté au ' + new Date(until).toLocaleString('fr-FR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }));
+    toast(t('Reporté au {d}', { d: new Date(until).toLocaleString(LOCALE(), { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }));
   };
 });
 document.addEventListener('click', (e) => {
@@ -381,13 +382,13 @@ document.addEventListener('keydown', (e) => {
 $('btn-refresh').onclick = async () => {
   $('btn-refresh').textContent = '…';
   await send({ type: 'REFRESH' });
-  $('btn-refresh').textContent = 'Actualiser';
+  $('btn-refresh').textContent = t('Actualiser');
   load();
 };
 $('btn-add').onclick = async () => {
   if (!state.hasClientId) { chrome.runtime.openOptionsPage(); return; }
   const r = await send({ type: 'ADD_ACCOUNT' });
-  if (r.error) toast(errText(r.error)); else { toast('Compte ajouté : ' + r.email); load(); }
+  if (r.error) toast(errText(r.error)); else { toast(t('Compte ajouté : {e}', { e: r.email })); load(); }
 };
 $('btn-options').onclick = () => chrome.runtime.openOptionsPage();
 

@@ -8,7 +8,7 @@
 
 Juggling several Gmail addresses? MultiGmail watches them all at once, alerts you to every new email with a modern notification and the sound of your choice, and lets you read, reply, archive or delete without opening Gmail.
 
-> The extension interface is currently in French.
+> 🌍 The interface is available in **English** and **French** (automatic or chosen in ⚙ → Appearance).
 
 ## ✨ Features
 
@@ -23,6 +23,7 @@ Juggling several Gmail addresses? MultiGmail watches them all at once, alerts yo
 | 🔍 **Search** | Instant filtering by sender, subject or content across all accounts |
 | 🎨 **6 themes, 7 icons** | Gmail dark / light, Midnight blue, AMOLED black, Violet, Forest, custom accent color |
 | ⌨️ **Keyboard shortcuts** | J/K, Enter, E, #, L, P, R, / and Esc |
+| 🌍 **English / Français** | Interface language: automatic or chosen in the settings |
 | 🌙 **Do not disturb** | Mute notifications for 1, 3 or 8 hours, or per account |
 
 <p align="center">
@@ -42,7 +43,7 @@ Juggling several Gmail addresses? MultiGmail watches them all at once, alerts yo
 
 ## 🔑 Create your Google key (once, ~10 min)
 
-To read Gmail for free and without a server, each user uses their own Google key. The extension walks you through it in **⚙ Settings → Clé Google**:
+To read Gmail for free and without a server, each user uses their own Google key. The extension walks you through it in **⚙ Settings → Google key**:
 
 1. At [console.cloud.google.com](https://console.cloud.google.com), create a project.
 2. Enable the **Gmail API** (APIs & Services → Library).
@@ -51,7 +52,7 @@ To read Gmail for free and without a server, each user uses their own Google key
    ```
    https://gngppkpffbppgjppgekglddfegmbmjph.chromiumapp.org/
    ```
-5. Paste the **client ID** into the extension settings, then click **+ Compte** (add account).
+5. Paste the **client ID** into the extension settings, then click **+ Account**.
 
 > When signing in, Google shows "Google hasn't verified this app": that's expected, it's your own app. Click **Continue**.
 

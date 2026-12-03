@@ -7,7 +7,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 async function render() {
   const { notifQueue = [] } = await chrome.storage.session.get('notifQueue');
   if (!notifQueue.length) return done();
-  $('title').textContent = notifQueue.length > 1 ? `${notifQueue.length} nouveaux mails` : 'Nouveau mail';
+  $('title').textContent = notifQueue.length > 1 ? t('{n} nouveaux mails', { n: notifQueue.length }) : t('Nouveau mail');
   const box = $('items'); box.textContent = '';
   for (const m of notifQueue.slice(0, 4)) {
     const it = el('div', 'item');
@@ -23,7 +23,7 @@ async function render() {
     if (!m.id.startsWith('test')) {
       const b = el('div', 'btns');
       for (const [label, action] of [['Lu', 'read'], ['Archiver', 'archive'], ['Supprimer', 'trash']]) {
-        const btn = el('button', '', label);
+        const btn = el('button', '', t(label));
         btn.onclick = async (e) => { e.stopPropagation(); await chrome.runtime.sendMessage({ type: 'ACTION', email: m.email, id: m.id, action }); remove(m.id); };
         b.appendChild(btn);
       }
@@ -65,6 +65,7 @@ chrome.runtime.onMessage.addListener((m) => { if (m.type === 'NOTIF_UPDATE') ren
 (async () => {
   settings = await loadSettings();
   applyTheme(settings);
+  translateDOM();
   $('logo').src = `icons/${settings.iconStyle}-32.png`;
   render();
 })();

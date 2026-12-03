@@ -7,6 +7,7 @@ const DEFAULTS = {
   // appearance
   theme: 'gmail-dark', accent: '', iconStyle: 'bleu', badgeColor: '#1a73e8', density: 'confort',
   // reading
+  language: 'auto',
   maxPerAccount: 25, alwaysImages: false, markReadOnPreview: false, markReadOnReply: true,
 };
 async function loadSettings() {
@@ -14,6 +15,7 @@ async function loadSettings() {
   return { ...DEFAULTS, ...(settings || {}) };
 }
 function applyTheme(s) {
+  if (typeof setLang === 'function') setLang(s.language);
   document.documentElement.setAttribute('data-theme', s.theme);
   if (s.accent) document.documentElement.style.setProperty('--accent', s.accent);
   else document.documentElement.style.removeProperty('--accent');

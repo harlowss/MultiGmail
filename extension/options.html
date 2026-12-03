@@ -156,6 +156,11 @@
     <section class="tab" id="tab-apparence">
       <h1>Apparence</h1><p class="sub">Thème de la fenêtre, des notifications et de cette page.</p>
       <div class="card">
+        <h2>Langue</h2>
+        <div class="field"><label>Langue de l'extension</label>
+          <select data-key="language" id="language"><option value="auto">Automatique (langue d'Edge)</option><option value="fr">Français</option><option value="en">English</option></select></div>
+      </div>
+      <div class="card">
         <h2>Thème</h2>
         <div class="choices" data-choice="theme" id="themes"></div>
       </div>
@@ -194,7 +199,8 @@
   </main>
 </div>
 <div class="savebar" id="savebar">Enregistré ✓</div>
-<script src="settings.js"></script>
+<script src="i18n.js"></script>
+  <script src="settings.js"></script>
 <script src="options.js"></script>
 </body>
 </html>

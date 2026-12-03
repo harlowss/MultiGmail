@@ -1,5 +1,5 @@
 // MultiGmail — service worker
-importScripts('settings.js');
+importScripts('i18n.js', 'settings.js');
 const SCOPE = 'https://www.googleapis.com/auth/gmail.modify';
 const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 
@@ -210,6 +210,7 @@ async function playSound(name, volume) {
 
 let notifyWinId = null;
 async function announce(list, s) {
+  setLang(s.language);
   if (s.soundOn) playSound(s.sound, s.volume);
   if (s.notifStyle === 'windows') {
     for (const m of list.slice(0, 5)) {
@@ -217,7 +218,7 @@ async function announce(list, s) {
         type: 'basic', iconUrl: `icons/${s.iconStyle}-128.png`,
         title: `${m.from.name} — ${m.email}`,
         message: m.subject + (s.notifPreview && m.snippet ? '\n' + m.snippet : ''),
-        buttons: [{ title: 'Marquer comme lu' }, { title: 'Archiver' }],
+        buttons: [{ title: t('Marquer comme lu') }, { title: t('Archiver') }],
         requireInteraction: !s.notifDuration, silent: true,
       });
     }
@@ -373,8 +374,9 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
       case 'TEST_SOUND': await playSound(msg.sound, msg.volume); return { ok: true };
       case 'TEST_NOTIF': {
         const s = { ...(await getData()).settings, soundOn: msg.withSound };
-        await announce([{ id: 'test' + Date.now(), threadId: '', email: 'test@gmail.com', subject: 'Ceci est une notification de test',
-          snippet: 'Voici à quoi ressembleront tes notifications.', from: { name: 'MultiGmail', address: '' }, time: Date.now() }], s);
+        setLang(s.language);
+        await announce([{ id: 'test' + Date.now(), threadId: '', email: 'test@gmail.com', subject: t('Ceci est une notification de test'),
+          snippet: t('Voici à quoi ressembleront tes notifications.'), from: { name: 'MultiGmail', address: '' }, time: Date.now() }], s);
         return { ok: true };
       }
       case 'NOTIF_DONE': if (notifyWinId !== null) chrome.windows.remove(notifyWinId).catch(() => {}); return { ok: true };
