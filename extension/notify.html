@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Nouveaux mails</title>
+  <link rel="stylesheet" href="themes.css">
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:13px "Google Sans", Roboto, "Segoe UI", sans-serif; overflow:hidden; user-select:none; }
+    .top { display:flex; align-items:center; gap:8px; padding:10px 12px 6px; }
+    .top img { width:20px; height:20px; }
+    .top b { flex:1; }
+    .top button { background:none; border:0; color:var(--muted); font-size:16px; cursor:pointer; }
+    .bar { height:3px; background:var(--accent); transform-origin:left; margin:0 12px 6px; border-radius:2px; }
+    .item { display:flex; gap:10px; margin:0 10px 8px; padding:10px; background:var(--panel); border:1px solid var(--line);
+            border-left:4px solid var(--accent); border-radius:12px; cursor:pointer; animation:in .35s ease-out; }
+    .item:hover { background:var(--hover); }
+    @keyframes in { from { opacity:0; transform:translateX(30px); } to { opacity:1; transform:none; } }
+    .av { width:34px; height:34px; border-radius:50%; background:var(--accent); color:var(--on-accent); display:flex;
+          align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+    .txt { flex:1; min-width:0; }
+    .l1 { display:flex; gap:6px; align-items:center; }
+    .from { font-weight:700; color:var(--strong); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1; }
+    .chip { font-size:10px; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:0 6px; white-space:nowrap; max-width:130px; overflow:hidden; text-overflow:ellipsis; }
+    .subj, .snip { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .snip { color:var(--muted); font-size:12px; }
+    .btns { display:flex; gap:4px; margin-top:6px; }
+    .btns button { background:transparent; color:var(--accent); border:1px solid var(--line); border-radius:12px; padding:2px 9px; font:inherit; font-size:11px; cursor:pointer; }
+    .btns button:hover { border-color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="top"><img id="logo" alt=""><b id="title">Nouveau mail</b><button id="close" title="Fermer">✕</button></div>
+  <div class="bar" id="bar"></div>
+  <div id="items"></div>
+  <script src="settings.js"></script>
+  <script src="notify.js"></script>
+</body>
+</html>

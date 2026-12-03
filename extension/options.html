@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>MultiGmail — Paramètres</title>
+  <link rel="stylesheet" href="themes.css">
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:14px "Google Sans", Roboto, "Segoe UI", sans-serif; }
+    .layout { display:flex; min-height:100vh; }
+    nav { width:230px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--line); padding:20px 10px; position:sticky; top:0; height:100vh; }
+    nav .brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:17px; padding:0 10px 18px; }
+    nav .brand img { width:28px; height:28px; }
+    nav button { display:flex; gap:10px; align-items:center; width:100%; text-align:left; background:none; border:0; color:var(--text);
+                 padding:10px 14px; border-radius:0 20px 20px 0; font:inherit; cursor:pointer; margin-bottom:2px; }
+    nav button:hover { background:var(--hover); }
+    nav button.active { background:var(--accent); color:var(--on-accent); font-weight:600; }
+    main { flex:1; padding:28px 36px; max-width:860px; }
+    h1 { font-size:22px; margin:0 0 4px; } .sub { color:var(--muted); margin:0 0 20px; }
+    .tab { display:none; } .tab.active { display:block; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-bottom:16px; }
+    .card h2 { font-size:15px; margin:0 0 4px; color:var(--accent); } .card .hint { color:var(--muted); font-size:12.5px; margin:0 0 12px; }
+    .field { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 0; border-top:1px solid var(--line); }
+    .field:first-of-type { border-top:0; }
+    .field > label:first-child { flex:1; } .field small { display:block; color:var(--muted); font-size:12px; }
+    input[type=text], select { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:inherit; }
+    input[type=text] { width:100%; } select { min-width:170px; padding:6px 8px; font-size:13px; }
+    input[type=range] { width:170px; accent-color:var(--accent); }
+    input[type=color] { width:38px; height:26px; border:1px solid var(--line); border-radius:8px; background:none; padding:2px; cursor:pointer; }
+    .switch { position:relative; flex:0 0 36px; width:36px; height:20px; }
+    .switch input { opacity:0; width:0; height:0; }
+    .switch span { position:absolute; inset:0; background:var(--line); border-radius:10px; transition:.2s; cursor:pointer; }
+    .switch span::before { content:""; position:absolute; width:14px; height:14px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+    .switch input:checked + span { background:var(--accent); } .switch input:checked + span::before { transform:translateX(16px); }
+    button.btn { background:var(--accent); color:var(--on-accent); border:0; border-radius:14px; padding:5px 12px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+    button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); border-radius:14px; padding:3px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
+    button.ghost:hover { border-color:var(--accent); }
+    code { background:var(--bg); border:1px solid var(--line); padding:2px 6px; border-radius:6px; user-select:all; word-break:break-all; }
+    ol { margin:0; padding-left:20px; } ol li { margin:7px 0; line-height:1.5; }
+    .acc { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+    .acc:first-child { border-top:0; } .acc .av { width:32px; height:32px; border-radius:50%; background:var(--accent); color:var(--on-accent); display:flex; align-items:center; justify-content:center; font-weight:700; }
+    .acc .name { flex:1; } .acc .bad { color:var(--danger); font-size:12px; }
+    .choices { display:flex; flex-wrap:wrap; gap:10px; }
+    .choice { border:2px solid var(--line); border-radius:12px; padding:8px; cursor:pointer; background:var(--bg); text-align:center; font-size:12px; min-width:92px; }
+    .choice.sel { border-color:var(--accent); }
+    .choice img { width:40px; height:40px; display:block; margin:0 auto 6px; }
+    .swatch { height:38px; border-radius:8px; margin-bottom:6px; display:flex; overflow:hidden; border:1px solid var(--line); }
+    .swatch i { flex:1; }
+    .savebar { position:fixed; bottom:18px; right:28px; background:var(--text); color:var(--bg); padding:9px 16px; border-radius:10px; opacity:0; transition:.3s; }
+    .savebar.show { opacity:1; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <nav>
+    <div class="brand"><img id="logo" alt="">MultiGmail</div>
+    <button data-tab="cle">🔑 Clé Google</button>
+    <button data-tab="comptes">👤 Comptes</button>
+    <button data-tab="notifs">🔔 Notifications</button>
+    <button data-tab="sons">🎵 Sons</button>
+    <button data-tab="apparence">🎨 Apparence</button>
+    <button data-tab="lecture">📖 Lecture</button>
+  </nav>
+
+  <main>
+    <!-- CLÉ -->
+    <section class="tab" id="tab-cle">
+      <h1>Clé Google</h1><p class="sub">À faire une seule fois. Elle permet à l'extension de lire tes boîtes Gmail, gratuitement.</p>
+      <div class="card">
+        <h2>Créer la clé (≈ 10 min)</h2>
+        <ol>
+          <li>Ouvre <code>console.cloud.google.com</code> et crée un projet (ex. « MultiGmail »).</li>
+          <li>« API et services » → « Bibliothèque » → <b>Gmail API</b> → « Activer ».</li>
+          <li>« Écran de consentement OAuth » (ou « Google Auth Platform ») → type <b>Externe</b> → nom + ton e-mail → dans « Audience / Utilisateurs test », ajoute <b>chacune de tes adresses Gmail</b>.</li>
+          <li>« Identifiants » → « Créer des identifiants » → « ID client OAuth » → type <b>Application Web</b>.</li>
+          <li>« URI de redirection autorisés » → colle : <code id="redirect"></code> <button class="ghost" id="copy-redirect">Copier</button></li>
+          <li>Crée, puis copie l'<b>ID client</b> et colle-le ci-dessous.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>ID client</h2><p class="hint">Se termine par .apps.googleusercontent.com</p>
+        <input type="text" id="clientId" data-key="clientId" placeholder="xxxxxxxx.apps.googleusercontent.com">
+      </div>
+    </section>
+
+    <!-- COMPTES -->
+    <section class="tab" id="tab-comptes">
+      <h1>Comptes</h1><p class="sub">Aucune limite : ajoute toutes tes adresses Gmail.</p>
+      <div class="card">
+        <h2>Tes comptes</h2>
+        <p class="hint">Couleur de chaque compte (liste et notifications) et 🔔 pour activer ou couper ses notifications.</p>
+        <div id="accounts"></div>
+        <div style="margin-top:12px"><button class="btn" id="add-account">+ Ajouter un compte</button></div>
+      </div>
+      <div class="card">
+        <h2>Vérification</h2>
+        <div class="field"><label>Vérifier les nouveaux mails toutes les</label>
+          <select data-key="interval" data-num>
+            <option value="0.5">30 secondes</option><option value="1">1 minute</option><option value="2">2 minutes</option>
+            <option value="5">5 minutes</option><option value="15">15 minutes</option></select></div>
+      </div>
+    </section>
+
+    <!-- NOTIFICATIONS -->
+    <section class="tab" id="tab-notifs">
+      <h1>Notifications</h1><p class="sub">Comment être prévenu des nouveaux mails.</p>
+      <div class="card">
+        <h2>Général</h2>
+        <div class="field"><label>Afficher une notification pour chaque nouveau mail</label><label class="switch"><input type="checkbox" data-key="notify"><span></span></label></div>
+        <div class="field"><label>Afficher le début du message<small>Sinon seulement l'expéditeur et l'objet</small></label><label class="switch"><input type="checkbox" data-key="notifPreview"><span></span></label></div>
+      </div>
+      <div class="card">
+        <h2>Style</h2><p class="hint">« Moderne » suit le thème et la couleur choisis dans Apparence.</p>
+        <div class="choices" data-choice="notifStyle">
+          <div class="choice" data-value="modern"><div class="swatch"><i style="background:var(--panel)"></i><i style="background:var(--accent);flex:.15"></i></div>Moderne</div>
+          <div class="choice" data-value="windows"><div class="swatch"><i style="background:#2b2b2b"></i><i style="background:#3a3a3a"></i></div>Windows</div>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Durée d'affichage</label>
+          <select data-key="notifDuration" data-num>
+            <option value="5">5 secondes</option><option value="10">10 secondes</option><option value="20">20 secondes</option>
+            <option value="60">1 minute</option><option value="0">Jusqu'à ce que je la ferme</option></select></div>
+        <div class="field"><label>Aperçu</label><button class="ghost" id="test-notif">Tester la notification</button></div>
+      </div>
+    </section>
+
+    <!-- SONS -->
+    <section class="tab" id="tab-sons">
+      <h1>Sons</h1><p class="sub">Le son joué à l'arrivée d'un mail.</p>
+      <div class="card">
+        <h2>Son</h2>
+        <div class="field"><label>Jouer un son</label><label class="switch"><input type="checkbox" data-key="soundOn"><span></span></label></div>
+        <div class="field"><label>Choix du son</label>
+          <select data-key="sound" id="sound">
+            <optgroup label="Doux"><option value="ding">Ding</option><option value="ding-dong">Ding-dong</option><option value="carillon">Carillon</option>
+            <option value="bulle">Bulle</option><option value="goutte">Goutte</option><option value="doux">Doux</option></optgroup>
+            <optgroup label="Fantasy"><option value="magie">Magie</option><option value="harpe">Harpe</option><option value="fee">Fée</option>
+            <option value="orbe">Orbe de cristal</option><option value="elfique">Cor elfique</option><option value="rune">Rune</option></optgroup>
+            <optgroup label="Mes sons" id="my-group"></optgroup></select>
+          <button class="ghost" id="test-sound">▶ Écouter</button></div>
+        <div class="field"><label>Volume <small id="vol-label"></small></label><input type="range" min="0" max="100" step="5" data-key="volume" data-num id="volume"></div>
+      </div>
+      <div class="card">
+        <h2>Mes sons</h2><p class="hint">Importe tes propres fichiers (MP3, WAV, OGG, 3 Mo max chacun). Ils restent sur ton PC et apparaissent dans « Choix du son ».</p>
+        <div id="my-sounds"></div>
+        <div style="margin-top:12px"><button class="btn" id="import-sounds">+ Importer des sons</button>
+          <input type="file" id="sound-files" accept="audio/*" multiple hidden></div>
+      </div>
+      <div class="card">
+        <h2>Ne pas déranger</h2><p class="hint">Aussi disponible avec le bouton 🔔 de la fenêtre de l'extension.</p>
+        <div class="field"><label id="dnd-label">Notifications actives</label>
+          <span><button class="ghost" data-dnd="1">1 h</button> <button class="ghost" data-dnd="3">3 h</button> <button class="ghost" data-dnd="8">8 h</button> <button class="ghost" data-dnd="0">Réactiver</button></span></div>
+      </div>
+    </section>
+
+    <!-- APPARENCE -->
+    <section class="tab" id="tab-apparence">
+      <h1>Apparence</h1><p class="sub">Thème de la fenêtre, des notifications et de cette page.</p>
+      <div class="card">
+        <h2>Thème</h2>
+        <div class="choices" data-choice="theme" id="themes"></div>
+      </div>
+      <div class="card">
+        <h2>Couleur d'accent</h2><p class="hint">Boutons, bordure des notifications, compteurs.</p>
+        <div class="field"><label>Utiliser la couleur du thème</label><label class="switch"><input type="checkbox" id="accent-default"><span></span></label></div>
+        <div class="field"><label>Couleur personnalisée</label><input type="color" id="accent"></div>
+      </div>
+      <div class="card">
+        <h2>Icône</h2>
+        <div class="choices" data-choice="iconStyle" id="icons"></div>
+        <div class="field" style="margin-top:10px"><label>Couleur du compteur sur l'icône</label><input type="color" data-key="badgeColor"></div>
+      </div>
+      <div class="card">
+        <h2>Densité</h2>
+        <div class="field"><label>Affichage de la liste</label>
+          <select data-key="density"><option value="confort">Confortable (avec aperçu)</option><option value="compact">Compact</option></select></div>
+      </div>
+    </section>
+
+    <!-- LECTURE -->
+    <section class="tab" id="tab-lecture">
+      <h1>Lecture</h1><p class="sub">Comportement à l'ouverture et après les actions.</p>
+      <div class="card">
+        <h2>Marquer comme lu</h2>
+        <div class="field"><label>À l'ouverture d'un mail<small>Désactivé : le mail reste dans la liste tant que tu ne le traites pas</small></label><label class="switch"><input type="checkbox" data-key="markReadOnPreview"><span></span></label></div>
+        <div class="field"><label>Après avoir répondu</label><label class="switch"><input type="checkbox" data-key="markReadOnReply"><span></span></label></div>
+      </div>
+      <div class="card">
+        <h2>Affichage des mails</h2>
+        <div class="field"><label>Toujours afficher les images<small>Désactivé : bouton « Afficher les images » (protège ta vie privée)</small></label><label class="switch"><input type="checkbox" data-key="alwaysImages"><span></span></label></div>
+        <div class="field"><label>Nombre de mails affichés par compte</label>
+          <select data-key="maxPerAccount" data-num><option value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="savebar" id="savebar">Enregistré ✓</div>
+<script src="settings.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

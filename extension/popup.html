@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="themes.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img id="logo" src="icons/icon-32.png" alt=""><span>MultiGmail</span></div>
+    <div class="actions">
+      <button id="btn-dnd" title="Ne pas déranger">🔔</button>
+      <button id="btn-refresh">Actualiser</button>
+      <button id="btn-compose" class="primary">Nouveau</button>
+      <button id="btn-add" title="Ajouter un compte">+ Compte</button>
+      <button id="btn-options" title="Paramètres">⚙</button>
+    </div>
+  </header>
+
+  <div class="searchbar"><input id="search" placeholder="Rechercher (expéditeur, objet…)   /" autocomplete="off"></div>
+  <main id="list"></main>
+  <div id="snooze-menu" class="hidden">
+    <button data-snz="1h">Dans 1 heure</button>
+    <button data-snz="3h">Dans 3 heures</button>
+    <button data-snz="soir">Ce soir (18 h)</button>
+    <button data-snz="demain">Demain (8 h)</button>
+    <button data-snz="lundi">Lundi (8 h)</button>
+  </div>
+
+  <section id="preview" class="hidden">
+    <div class="pv-bar">
+      <button id="pv-back">← Retour</button>
+      <span class="spacer"></span>
+      <button id="pv-reply" class="primary">Répondre</button>
+      <button id="pv-open">Gmail</button>
+      <button id="pv-star" title="Favori">☆</button>
+      <button id="pv-spam">Spam</button>
+      <button id="pv-read">Lu</button>
+      <button id="pv-archive">Archiver</button>
+      <button id="pv-snooze">Plus tard</button>
+      <button id="pv-trash" class="danger">Supprimer</button>
+    </div>
+    <div class="pv-head">
+      <div id="pv-subject"></div>
+      <div id="pv-from"></div>
+      <div id="pv-meta"></div>
+      <div id="pv-attach"></div>
+      <button id="pv-images" class="hidden">Afficher les images</button>
+    </div>
+    <iframe id="pv-body" sandbox="allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </section>
+
+  <section id="compose" class="hidden">
+    <div class="c-title" id="c-title">Nouveau message</div>
+    <select id="c-from"></select>
+    <input id="c-to" placeholder="À (séparer par des virgules)">
+    <input id="c-cc" placeholder="Cc">
+    <input id="c-subject" placeholder="Objet">
+    <textarea id="c-body" placeholder="Message"></textarea>
+    <div class="c-bar">
+      <button id="c-cancel">Annuler</button>
+      <button id="c-send" class="primary">Envoyer</button>
+    </div>
+  </section>
+
+  <div id="toast" class="hidden"></div>
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+/* Shared themes (popup, notifications, options). --accent can be overridden by the user. */
+:root, [data-theme="gmail-dark"] { --bg:#1f1f1f; --panel:#2d2e30; --line:#3c4043; --text:#e8eaed; --muted:#9aa0a6; --hover:#35363a; --accent:#8ab4f8; --on-accent:#202124; --danger:#f28b82; --strong:#ffffff; }
+[data-theme="gmail-light"] { --bg:#ffffff; --panel:#f1f3f4; --line:#dadce0; --text:#202124; --muted:#5f6368; --hover:#f2f6fc; --accent:#1a73e8; --on-accent:#ffffff; --danger:#d93025; --strong:#000000; }
+[data-theme="nuit"]        { --bg:#0f172a; --panel:#1e293b; --line:#334155; --text:#e2e8f0; --muted:#94a3b8; --hover:#1e2a44; --accent:#38bdf8; --on-accent:#0f172a; --danger:#f87171; --strong:#ffffff; }
+[data-theme="amoled"]      { --bg:#000000; --panel:#121212; --line:#262626; --text:#e5e5e5; --muted:#8a8a8a; --hover:#1a1a1a; --accent:#8ab4f8; --on-accent:#000000; --danger:#ff6b6b; --strong:#ffffff; }
+[data-theme="violet"]      { --bg:#1a1530; --panel:#262043; --line:#3a3263; --text:#ece8ff; --muted:#a59fca; --hover:#2e2752; --accent:#b39dff; --on-accent:#1a1530; --danger:#ff8fa3; --strong:#ffffff; }
+[data-theme="foret"]       { --bg:#102019; --panel:#17302a; --line:#25463c; --text:#e3f1ea; --muted:#93b3a5; --hover:#1c3a32; --accent:#5eead4; --on-accent:#102019; --danger:#fb923c; --strong:#ffffff; }
