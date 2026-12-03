@@ -32,7 +32,7 @@ Juggling several Gmail addresses? MultiGmail watches them all at once, alerts yo
 </p>
 <p align="center">
   <img src="docs/options-apparence.png" width="49%" alt="Settings - Appearance">
-  <img src="docs/options-sons.png" width="49%" alt="Settings - Sounds">
+  <img src="docs/options-sons.png" width="49%" alt="Settings - Notifications & sounds">
 </p>
 
 ## 🚀 Installation

@@ -30,7 +30,7 @@ Tu jongles entre plusieurs adresses Gmail ? MultiGmail les surveille toutes en m
 </p>
 <p align="center">
   <img src="docs/options-apparence.png" width="49%" alt="Paramètres - Apparence">
-  <img src="docs/options-sons.png" width="49%" alt="Paramètres - Sons">
+  <img src="docs/options-sons.png" width="49%" alt="Paramètres - Notifications et sons">
 </p>
 
 ## 🚀 Installation

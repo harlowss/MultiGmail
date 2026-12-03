@@ -177,5 +177,6 @@ chrome.storage.onChanged.addListener((c) => { if (c.accounts) renderAccounts(); 
   refresh();
   renderAccounts();
   renderMySounds();
-  showTab(location.hash.slice(1) || (s.clientId ? 'comptes' : 'cle'));
+  const h = location.hash.slice(1) === 'sons' ? 'notifs' : location.hash.slice(1);
+  showTab(h || (s.clientId ? 'comptes' : 'cle'));
 })();
