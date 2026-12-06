@@ -208,7 +208,60 @@ async function playSound(name, volume) {
   chrome.runtime.sendMessage({ type: 'PLAY_SOUND', sound: name, src, volume }).catch(() => {});
 }
 
-let notifyWinId = null;
+// The notification window is closed by the extension itself: an unfocused popup window can be
+// treated as hidden by Windows, which freezes its own timer and animations.
+async function getNotifWin() { return (await chrome.storage.session.get('notifWinId')).notifWinId ?? null; }
+async function setNotifWin(id) { await chrome.storage.session.set({ notifWinId: id }); }
+
+async function scheduleNotifClose(sec) {
+  await chrome.alarms.clear('notifClose');
+  if (!sec) return;
+  const when = Date.now() + sec * 1000;
+  await chrome.storage.session.set({ notifCloseAt: when });
+  setTimeout(closeNotifIfDue, sec * 1000 + 200);
+  chrome.alarms.create('notifClose', { when: when + 1500 });
+}
+
+async function closeNotifIfDue() {
+  const { notifCloseAt = 0, notifHover = false } = await chrome.storage.session.get(['notifCloseAt', 'notifHover']);
+  if (notifHover) { setTimeout(closeNotifIfDue, 1500); return; }
+  if (Date.now() + 100 < notifCloseAt) { setTimeout(closeNotifIfDue, notifCloseAt - Date.now()); return; }
+  await closeNotifWin();
+}
+
+async function closeNotifWin() {
+  const id = await getNotifWin();
+  await chrome.storage.session.set({ notifQueue: [], notifWinId: null, notifHover: false });
+  await chrome.alarms.clear('notifClose');
+  if (id !== null) await chrome.windows.remove(id).catch(() => {});
+}
+
+async function showNotifWindow(queue, s) {
+  const h = Math.min(4, queue.length) * 92 + 62, w = 380;
+  const existing = await getNotifWin();
+  if (existing !== null) {
+    try {
+      await chrome.windows.update(existing, { height: h });
+      chrome.runtime.sendMessage({ type: 'NOTIF_UPDATE' }).catch(() => {});
+      await scheduleNotifClose(Number(s.notifDuration) || 0);
+      return;
+    } catch (_) { await setNotifWin(null); }
+  }
+  let left = 0, top = 0;
+  try {
+    const ds = await chrome.system.display.getInfo();
+    const disp = ds.find(x => x.isPrimary) || ds[0];
+    left = disp.workArea.left + disp.workArea.width - w - 12;
+    top = disp.workArea.top + disp.workArea.height - h - 12;
+  } catch (_) {}
+  const win = await chrome.windows.create({ url: 'notify.html', type: 'popup', width: w, height: h, left, top, focused: false });
+  await setNotifWin(win.id);
+  await scheduleNotifClose(Number(s.notifDuration) || 0);
+}
+chrome.windows.onRemoved.addListener(async (id) => {
+  if (id === await getNotifWin()) await chrome.storage.session.set({ notifQueue: [], notifWinId: null, notifHover: false });
+});
+
 async function announce(list, s) {
   setLang(s.language);
   if (s.soundOn) playSound(s.sound, s.volume);
@@ -228,23 +281,8 @@ async function announce(list, s) {
   const { notifQueue = [] } = await chrome.storage.session.get('notifQueue');
   const queue = [...list, ...notifQueue.filter(q => !list.some(m => m.id === q.id))].slice(0, 6);
   await chrome.storage.session.set({ notifQueue: queue });
-  const h = Math.min(4, queue.length) * 86 + 58, w = 380;
-  if (notifyWinId !== null) {
-    try { await chrome.windows.update(notifyWinId, { height: h }); chrome.runtime.sendMessage({ type: 'NOTIF_UPDATE' }).catch(() => {}); return; }
-    catch (_) { notifyWinId = null; }
-  }
-  let left = 0, top = 0;
-  try {
-    const disp = (await chrome.system.display.getInfo()).find(x => x.isPrimary) || (await chrome.system.display.getInfo())[0];
-    left = disp.workArea.left + disp.workArea.width - w - 12;
-    top = disp.workArea.top + disp.workArea.height - h - 12;
-  } catch (_) {}
-  const win = await chrome.windows.create({ url: 'notify.html', type: 'popup', width: w, height: h, left, top, focused: false });
-  notifyWinId = win.id;
+  await showNotifWindow(queue, s);
 }
-chrome.windows.onRemoved.addListener((id) => {
-  if (id === notifyWinId) { notifyWinId = null; chrome.storage.session.set({ notifQueue: [] }); }
-});
 
 async function applyIcon() {
   const { settings } = await getData();
@@ -379,7 +417,16 @@ chrome.runtime.onMessage.addListener((msg, _s, reply) => {
           snippet: t('Voici à quoi ressembleront tes notifications.'), from: { name: 'MultiGmail', address: '' }, time: Date.now() }], s);
         return { ok: true };
       }
-      case 'NOTIF_DONE': if (notifyWinId !== null) chrome.windows.remove(notifyWinId).catch(() => {}); return { ok: true };
+      case 'NOTIF_DONE': await closeNotifWin(); return { ok: true };
+      case 'NOTIF_HOVER': {
+        const patch = { notifHover: !!msg.on };
+        if (!msg.on) {
+          const { notifCloseAt = 0 } = await chrome.storage.session.get('notifCloseAt');
+          if (notifCloseAt) patch.notifCloseAt = Math.max(notifCloseAt, Date.now() + 3000);
+          setTimeout(closeNotifIfDue, 3100);
+        }
+        await chrome.storage.session.set(patch); return { ok: true };
+      }
     }
   })().then(reply, (e) => reply({ error: e.message }));
   return true;
@@ -390,6 +437,6 @@ async function schedule() {
   await chrome.alarms.clear('poll');
   chrome.alarms.create('poll', { periodInMinutes: Math.max(0.5, Number(settings.interval) || 1) });
 }
-chrome.alarms.onAlarm.addListener(a => { if (a.name === 'poll') poll(); });
+chrome.alarms.onAlarm.addListener(a => { if (a.name === 'poll') poll(); else if (a.name === 'notifClose') closeNotifIfDue(); });
 chrome.runtime.onInstalled.addListener(() => { schedule(); applyIcon(); poll(); });
 chrome.runtime.onStartup.addListener(() => { schedule(); applyIcon(); poll(); });

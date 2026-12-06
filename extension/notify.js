@@ -46,19 +46,19 @@ function startTimer() {
   clearInterval(timer);
   const total = Number(settings.notifDuration) || 0;
   if (!total) { $('bar').style.display = 'none'; return; }
-  remaining = total * 1000;
-  timer = setInterval(() => {
-    if (paused) return;
-    remaining -= 100;
-    $('bar').style.transform = `scaleX(${Math.max(0, remaining / (total * 1000))})`;
-    if (remaining <= 0) done();
-  }, 100);
+  const draw = async () => {
+    const { notifCloseAt = Date.now() + total * 1000 } = await chrome.storage.session.get('notifCloseAt');
+    const left = Math.max(0, notifCloseAt - Date.now());
+    $('bar').style.transform = `scaleX(${Math.min(1, left / (total * 1000))})`;
+  };
+  draw();
+  timer = setInterval(draw, 200);
 }
 
-function done() { clearInterval(timer); chrome.runtime.sendMessage({ type: 'NOTIF_DONE' }); window.close(); }
+function done() { clearInterval(timer); chrome.runtime.sendMessage({ type: 'NOTIF_DONE' }).catch(() => window.close()); }
 
-document.body.onmouseenter = () => { paused = true; };
-document.body.onmouseleave = () => { paused = false; };
+document.body.onmouseenter = () => { chrome.runtime.sendMessage({ type: 'NOTIF_HOVER', on: true }).catch(() => {}); };
+document.body.onmouseleave = () => { chrome.runtime.sendMessage({ type: 'NOTIF_HOVER', on: false }).catch(() => {}); };
 $('close').onclick = done;
 chrome.runtime.onMessage.addListener((m) => { if (m.type === 'NOTIF_UPDATE') render(); });
 

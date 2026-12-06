@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "MultiGmail",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "Notifications et boîte de réception pour un nombre illimité de comptes Gmail.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArK6V4A9iQPn6hBAkadRHCjCJFOI+O9yu78XKSHL0EJpxpc5LkrlzXR8llRc5Ut5QodAR3JqIL5bWnVBPs26DC92V5p9Ujm2sG8Ua+eB6sYMMweuThOWOdo9pZ/+ljH3U4YPElRmfJ46eKcKeNDCX8YpRvAp4ORmaapWQNOxv/XuN3P1QE7t7rVfav+/g1inhcv7Ty9TfT0gS9tUcfkvhZsmpveFviym28zGhglLt/GoBdyYGs5aTRrTToXEE4OriW7G7YyjFKY7wqlsswgQtxQx9nOHIlfQHNbNRGhBWleThEyIJdbNJ9kiUGk8hIwYRTyHlrcf45i0ZVBAnz446wQIDAQAB",
   "permissions": [
