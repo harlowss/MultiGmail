@@ -348,14 +348,30 @@ function b64url(s) {
 async function getBody(email, id) {
   const m = await api(email, `/messages/${id}?format=full`);
   let html = '', text = '';
-  const attachments = [];
+  const attachments = [], inline = [];
+  const partHeader = (p, n) => ((p.headers || []).find(h => h.name.toLowerCase() === n) || {}).value || '';
   (function walk(p) {
     if (!p) return;
-    if (p.filename && p.body && p.body.attachmentId) attachments.push(p.filename);
+    const cid = partHeader(p, 'content-id').replace(/^<|>$/g, '');
+    if (cid && /^image\//.test(p.mimeType || '') && p.body) inline.push({ cid, mime: p.mimeType, attId: p.body.attachmentId, data: p.body.data });
+    else if (p.filename && p.body && p.body.attachmentId) attachments.push(p.filename);
     else if (p.mimeType === 'text/html' && p.body && p.body.data && !html) html = b64url(p.body.data);
     else if (p.mimeType === 'text/plain' && p.body && p.body.data && !text) text = b64url(p.body.data);
     (p.parts || []).forEach(walk);
   })(m.payload);
+  // Inline images (src="cid:…") are parts of the message: fetch them and embed them as data: URIs.
+  if (html && inline.length) {
+    for (const im of inline.slice(0, 20)) {
+      try {
+        let data = im.data;
+        if (!data && im.attId) data = (await api(email, `/messages/${id}/attachments/${im.attId}`)).data;
+        if (!data) continue;
+        const b64 = data.replace(/-/g, '+').replace(/_/g, '/');
+        const esc = im.cid.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        html = html.replace(new RegExp('cid:' + esc, 'gi'), `data:${im.mime};base64,${b64}`);
+      } catch (_) { /* skip this image */ }
+    }
+  }
   return {
     html, text, attachments,
     to: header(m, 'to'), cc: header(m, 'cc'), date: header(m, 'date'),
